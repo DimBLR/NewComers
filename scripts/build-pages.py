@@ -20,3 +20,6 @@ page = page.replace(style_tag, f"<style>\n{style}\n</style>")
 page = page.replace(script_tag, "").replace("</body>", f"<script>\n{script}\n</script>\n</body>")
 (output / "index.html").write_text(page)
 shutil.copytree(source / "art", output / "art", dirs_exist_ok=True)
+# Standalone design preview; does not replace the active portal.
+if (source / 'preview').is_dir():
+    shutil.copytree(source / 'preview', output / 'preview', dirs_exist_ok=True)
