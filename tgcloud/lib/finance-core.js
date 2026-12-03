@@ -12,7 +12,7 @@ function financeCore(){
     return d.toISOString().slice(0,7);
   }
   function summarize(events){
-    const staff={},works=[],reports={},expenses=[],payments=[],months={};
+    const staff=Object.create(null),works=[],reports=Object.create(null),expenses=[],payments=[],months=Object.create(null);
     function month(m){
       return months[m]??={month:m,Kerob:{seriesUnits:0,accrued:0,expenses:0,reported:0,received:0},NC:{seriesUnits:0,accrued:0,expenses:0,reported:0,received:0}};
     }
