@@ -25,3 +25,14 @@ export const catalogProjects = table('studio_catalog_projects', {
   id: text('id').primaryKey(),
   payload: text('payload').notNull()
 });
+
+// Private append-only finance journal. A unique revision serializes concurrent writes.
+export const financeEvents = table('studio_finance_events', {
+  revision: integer('revision').primaryKey(),
+  id: text('id').notNull().unique(),
+  day: text('day').notNull(),
+  actor: integer('actor').notNull(),
+  action: text('action').notNull(),
+  request: text('request').notNull(),
+  payload: text('payload').notNull()
+});

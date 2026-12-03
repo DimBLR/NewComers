@@ -23,3 +23,8 @@ shutil.copytree(source / "art", output / "art", dirs_exist_ok=True)
 # Standalone design preview; does not replace the active portal.
 if (source / 'preview').is_dir():
     shutil.copytree(source / 'preview', output / 'preview', dirs_exist_ok=True)
+
+# Browser demo and server use the same finance calculation engine.
+finance_dir = output / 'preview' / 'finance'
+if finance_dir.is_dir():
+    shutil.copyfile('tgcloud/lib/finance-core.js', finance_dir / 'finance-core.js')
