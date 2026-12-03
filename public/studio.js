@@ -27,9 +27,51 @@ function card(item, featured = false) {
   };
   return button;
 }
-document.querySelector('#feature').append(card(releases[0],true));
-releases.slice(1).forEach(item => document.querySelector('#feed').append(card(item)));
-releases.forEach(item => document.querySelector('#works').append(card(item)));
+const projects = [
+  {name:'Blade Runner 2099', image:'blade-runner', genre:'Сериал'},
+  {name:'Bleach: TYBW', image:'bleach', genre:'Аниме'}
+];
+function projectCard(project) {
+  const button = el('button','','project');
+  const image = el('img');
+  image.src = 'art/'+project.image+'.jpg';
+  image.alt = '';
+  button.append(image,el('strong',project.name),el('small',project.genre));
+  button.onclick = () => {
+    const detail = image.cloneNode();
+    detail.className = 'portrait';
+    document.querySelector('#details').replaceChildren(detail,el('h2',project.name),el('p',project.genre));
+    dialog.showModal();
+  };
+  return button;
+}
+for (const id of ['showcase','projects']) {
+  projects.forEach(item => document.getElementById(id).append(projectCard(item)));
+}
+for (const id of ['feed','works']) {
+  releases.forEach(item => document.getElementById(id).append(card(item)));
+}
+const amount = document.querySelector('#amount');
+const receipt = document.querySelector('#receipt');
+const presets = document.querySelector('.presets');
+function updateAmount() {
+  for (const button of presets.children) button.setAttribute('aria-pressed',String(button.value === amount.value));
+  receipt.textContent = '';
+}
+for (const value of [100,250,500,1000]) {
+  const button = el('button',value+' ★');
+  button.type = 'button';
+  button.value = String(value);
+  button.onclick = () => { amount.value = button.value; updateAmount(); };
+  presets.append(button);
+}
+amount.oninput = updateAmount;
+document.querySelector('#anon').onchange = updateAmount;
+document.querySelector('#support-form').onsubmit = event => {
+  event.preventDefault();
+  receipt.textContent = 'Пример: '+amount.value+' ★ · '+(document.querySelector('#anon').checked ? 'анонимно' : 'с именем участника')+'.';
+};
+updateAmount();
 const format = new Intl.DateTimeFormat('ru',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 function dateRow(day, index, full) {
   const row = el(full ? 'div' : 'li','','date');
@@ -46,7 +88,7 @@ function updateNext() {
 }
 function route() {
   const key = location.hash.slice(1);
-  const active = ['works','schedule'].includes(key) ? key : 'home';
+  const active = ['works','schedule','feed','team'].includes(key) ? key : 'home';
   document.querySelectorAll('[data-view]').forEach(section => section.hidden = section.dataset.view !== active);
   document.querySelectorAll('nav a').forEach(link => link.setAttribute('aria-current',link.hash === '#'+active ? 'page' : 'false'));
   updateNext();

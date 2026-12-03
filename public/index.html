@@ -7,11 +7,25 @@
 <script defer src="studio.js"></script>
 </head><body><header><div class="wrap brand"><b>NC</b> NewComers Studio</div></header>
 <main class="wrap">
-<section data-view="home"><h1>Лента студии</h1><div id="feature"></div>
-<h2>Ещё в портфолио</h2><div id="feed" class="cards"></div>
-<h2>Ближайшая дата</h2><div id="next"></div></section>
-<section data-view="works" hidden><h1>Портфолио</h1><div id="works" class="cards"></div></section>
+<section data-view="home"><h1>Проекты студии</h1><div class="posters" id="showcase"></div>
+<div class="sectionhead"><h2>Последние события</h2><a href="#feed">Вся лента ↗</a></div>
+<div class="newsrow"><time datetime="2026-12-03">3 декабря</time><strong>В портале открылись портфолио и расписание</strong></div>
+<h2>Ближайшая дата оригинала</h2><div id="next"></div>
+<section class="support" aria-labelledby="support-title">
+<div class="sectionhead"><h2 id="support-title">Поддержать студию</h2><small>Деморежим</small></div>
+<h3>Развитие студии</h3><p>Пример сбора на новые проекты.</p>
+<div class="meter"><strong>12 450 ★</strong><span>из 20 000 ★</span></div>
+<progress aria-label="Пример прогресса сбора" value="12450" max="20000"></progress>
+<div class="meter"><span>62,25%</span><span>48 участников в примере</span></div>
+<form id="support-form"><fieldset><legend>Сумма поддержки</legend><div class="presets"></div></fieldset>
+<label for="amount">Своя сумма, ★</label><input id="amount" type="number" inputmode="numeric" min="1" step="1" value="250" required>
+<label class="check"><input id="anon" type="checkbox"> Скрыть моё имя в списке участников</label>
+<button class="gold" type="submit">Предпросмотр поддержки</button><output id="receipt" aria-live="polite"></output>
+</form><small>Пример виджета. Stars не списываются.</small></section></section>
+<section data-view="works" hidden><h1>Проекты</h1><div class="posters" id="projects"></div><h2>Видео студии</h2><div id="works" class="cards"></div></section>
+<section data-view="feed" hidden><h1>Лента</h1><h2>3 декабря</h2><p>В портале открылись портфолио и расписание.</p><h2>Выпуски студии</h2><div id="feed" class="cards"></div></section>
+<section data-view="team" hidden><h1>Команда</h1><h2>NewComers Studio</h2><p>Перевод, озвучка и сведение.</p><a class="action" href="#works">Посмотреть работы →</a></section>
 <section data-view="schedule" hidden><h1>Расписание</h1><p>Даты выхода оригинальных серий по доске студии. Даты выхода озвучки объявим отдельно.</p><h2>Tulsa King · сезон 4</h2><ol id="dates"></ol></section>
-</main><nav aria-label="Разделы"><a href="#home">Лента</a><a href="#works">Портфолио</a><a href="#schedule">Расписание</a></nav>
+</main><nav aria-label="Разделы"><a href="#home"><span aria-hidden="true">⌂</span>Главная</a><a href="#works"><span aria-hidden="true">▤</span>Проекты</a><a href="#schedule"><span aria-hidden="true">▦</span>График</a><a href="#feed"><span aria-hidden="true">≋</span>Лента</a><a href="#team"><span aria-hidden="true">◎</span>Команда</a></nav>
 <dialog><form method="dialog"><button aria-label="Закрыть">Закрыть ×</button></form><div id="details"></div></dialog>
 </body></html>
