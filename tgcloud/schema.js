@@ -19,3 +19,9 @@ export const publishedProjects = table('studio_projects', {
   releaseDay: text('release_day').notNull(),
   eventDay: text('event_day').notNull()
 });
+
+// Public portfolio overrides; private accounting is separate.
+export const catalogProjects = table('studio_catalog_projects', {
+  id: text('id').primaryKey(),
+  payload: text('payload').notNull()
+});
