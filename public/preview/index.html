@@ -571,7 +571,7 @@ function currentCampaign(p){const c=PROJECT_CAMPAIGNS[p.id]||{goal:5000,raised:0
 
 /* Preview-only funding settings: per season, independent of production. */
 const FUNDING_DEFAULTS={
- tulsa:{3:{mode:'sponsored',name:'Покерок'}},
+ tulsa:{3:{mode:'sponsored',name:''}},
  bleach:{0:{mode:'sponsored',name:''}},
  rings:{0:{mode:'none'},1:{mode:'none'},2:{mode:'collection'}}
 };
@@ -581,7 +581,7 @@ if(fundingDemo){try{fundingOverrides=JSON.parse(window.localStorage?.getItem('nc
 function fundingFor(p,i=seasonSelected[p.id]||0){
  const v=(fundingDemo&&fundingOverrides[p.id+':'+i])||FUNDING_DEFAULTS[p.id]?.[i];
  if(v&&['sponsored','collection','none'].includes(v.mode))return {mode:v.mode,name:String(v.name||'').slice(0,100)};
- return {mode:ARCHIVE_BY_ID[p.id]&&!ARCHIVE_BY_ID[p.id].existing?'none':i===(p.id==='tulsa'?3:p.id==='rings'?2:0)?'collection':'none',name:''};
+ return {mode:'none',name:''};
 }
 function fundingEditor(p){
  if(!fundingDemo)return '';
@@ -594,7 +594,7 @@ function productionContent(p,i){
 }
 function projectStatus(p){
  const i=seasonSelected[p.id]||0,m=SERIES_META[p.id],s=m.seasons[i],f=fundingFor(p,i),c=currentCampaign(p),production=productionContent(p,i);
- const seasons=p.id==='rings'?`<div class="widget-seasons">${m.seasons.map((x,j)=>`<div><span class="widget-season-icon ${j<2?'done':''}">${j<2?'✓':'○'}</span><b>${escape(x.label)}</b><small>${j<2?'Озвучен':'Не заказан'}</small></div>`).join('')}</div>`:'';
+ const seasons=p.id==='rings'?`<div class="widget-seasons">${m.seasons.map(x=>`<div><span class="widget-season-icon ${x.studioStatus==='Озвучен'?'done':''}">${x.studioStatus==='Озвучен'?'✓':'○'}</span><b>${escape(x.label)}</b><small>${escape(x.studioStatus||'Не заказан')}</small></div>`).join('')}</div>`:'';
  let body='';
  if(f.mode==='sponsored'){
  body=`<div class="widget-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg> ФИНАНСИРОВАНИЕ</div><div class="funding-sponsored"><h2>Спонсировано</h2><p class="widget-target">${escape(s.label)}</p>${f.name?`<div class="sponsor-name"><small>При поддержке</small><strong>${escape(f.name)}</strong></div>`:''}<p class="widget-secondary">Озвучка обеспечена финансированием. Дополнительный сбор не требуется.</p><small class="widget-demo">Пример оформления · не подтверждение спонсорства</small></div>`;
@@ -678,14 +678,14 @@ function applyAdminRecord(record){
  const old=m.seasons||[];
  m.seasons=seasons.map((s,i)=>{
  const label=type==='Фильм'?'Фильм':'Сезон '+s.number,prior=old.find(x=>x.label===label)||{};
- return {...prior,label,studioStatus:s.status,premiere:s.premiere||prior.premiere||'',episodes:s.episodes||prior.episodes||[],cast:prior.cast||[],trailerId:s.trailer||trailer||prior.trailerId||null};
+ return {...prior,label,studioStatus:s.status,premiere:s.premiere||'',episodes:s.episodes||[],cast:prior.cast||[],trailerId:s.trailer||trailer||null};
  });
  p.studioSeasons=type==='Фильм'?undefined:seasons.filter(s=>s.status==='Озвучен').map(s=>s.number);
  if(type==='Фильм')p.season='Фильм';else p.season=m.seasons[0].label;
  seasonSelected[id]=Math.min(seasonSelected[id]||0,m.seasons.length-1);
  FUNDING_DEFAULTS[id]=Object.fromEntries(seasons.map((s,i)=>[i,{mode:s.funding,name:s.sponsor||''}]));
- if(poster&&/^https:\/\//.test(poster)){ARCHIVE_ART[id]=poster;ADMIN_POSTERS[id]=poster;}
- else delete ADMIN_POSTERS[id];
+ if(poster&&/^https:\/\/[a-z0-9.-]+(?:[:/][^\s"'<>]*)?$/i.test(poster)){ARCHIVE_ART[id]=poster;ADMIN_POSTERS[id]=poster;}
+ else {if(ADMIN_POSTERS[id]===ARCHIVE_ART[id])delete ARCHIVE_ART[id];delete ADMIN_POSTERS[id];}
  adminRecords[id]=record;
 }
 const ADMIN_POSTERS={};
@@ -726,7 +726,8 @@ function adminNew(){adminId='custom-'+(window.crypto?.randomUUID?.()||Date.now()
 async function saveAdmin(){
  if(!ADMIN_DEMO&&!adminAllowed)return;
  captureAdmin();const r=adminDraft;if(!r)return;
- const error=(!r.name||!r.ru)?'Заполните названия.':new Set(r.seasons.map(s=>s.number)).size!==r.seasons.length?'Номера сезонов не должны повторяться.':r.seasons.some(s=>s.trailer&&!/^[A-Za-z0-9_-]{11}$/.test(s.trailer)||s.episodes.some(e=>!Number.isInteger(e.n)||e.n<1||e.date&&!/^\d{2}\.\d{2}\.\d{4}$/.test(e.date)))?'Проверьте даты, номера серий и YouTube ID.':'';
+ const validDate=value=>{if(!value)return true;if(!/^\d{2}\.\d{2}\.\d{4}$/.test(value))return false;const iso=value.split('.').reverse().join('-'),d=new Date(iso+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===iso;};
+ const error=(!r.name||!r.ru)?'Заполните названия.':r.poster&&!/^https:\/\/[a-z0-9.-]+(?:[:/][^\s"'<>]*)?$/i.test(r.poster)?'Проверьте HTTPS-ссылку на постер.':new Set(r.seasons.map(s=>s.number)).size!==r.seasons.length?'Номера сезонов не должны повторяться.':r.seasons.some(s=>!Number.isInteger(s.number)||(r.type==='Фильм'?s.number!==0:s.number<1||s.number>999)||s.trailer&&!/^[A-Za-z0-9_-]{11}$/.test(s.trailer)||new Set(s.episodes.map(e=>e.n)).size!==s.episodes.length||s.episodes.some(e=>!Number.isInteger(e.n)||e.n<1||e.n>10000||!validDate(e.date)))?'Проверьте даты, номера сезонов и серий, повторы и YouTube ID.':'';
  if(error){adminMessage=error;render();return;}
  try{
  if(adminCloud){await studioCall('saveCatalogProject',r);adminMessage='Сохранено в базе.';}
@@ -736,6 +737,7 @@ async function saveAdmin(){
  }catch{adminMessage='Сохранение не подтверждено. Проверьте доступ к базе.';render();}
 }
 async function connectAdmin(){
+ if(ADMIN_DEMO)return;
  const app=window.Telegram?.WebApp;if(!app?.initData||!app.Serverless?.call)return;
  try{const response=await studioCall('getCatalog');for(const r of response.projects||[])applyAdminRecord(r);adminAllowed=!!response.editable;adminCloud=adminAllowed;render();}catch{adminAllowed=false;adminCloud=false;}
 }
