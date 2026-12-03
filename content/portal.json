@@ -1,0 +1,106 @@
+{
+  "projects": [
+    {
+      "name": "Blade Runner 2099",
+      "image": "blade-runner",
+      "genre": "Сериал",
+      "id": "blade-runner"
+    },
+    {
+      "name": "Bleach: TYBW",
+      "image": "bleach",
+      "genre": "Аниме",
+      "id": "bleach"
+    }
+  ],
+  "videos": [
+    {
+      "id": "PowkB_Mc8Uw",
+      "group": "Star Citizen · Галактический привод",
+      "name": "Anvil Liberator"
+    },
+    {
+      "id": "SLn0A0nRHkM",
+      "group": "Star Citizen · Галактический привод",
+      "name": "RSI Galaxy"
+    },
+    {
+      "id": "YXFQtGQ3MKQ",
+      "group": "Squadron 42",
+      "name": "Сказ о том, как блогеры в «Сквадрон» играли"
+    }
+  ],
+  "schedule": [
+    {
+      "date": "2026-10-16",
+      "title": "Tulsa King",
+      "season": 4,
+      "episode": 1
+    },
+    {
+      "date": "2026-10-23",
+      "title": "Tulsa King",
+      "season": 4,
+      "episode": 2
+    },
+    {
+      "date": "2026-10-30",
+      "title": "Tulsa King",
+      "season": 4,
+      "episode": 3
+    },
+    {
+      "date": "2026-11-06",
+      "title": "Tulsa King",
+      "season": 4,
+      "episode": 4
+    },
+    {
+      "date": "2026-11-13",
+      "title": "Tulsa King",
+      "season": 4,
+      "episode": 5
+    },
+    {
+      "date": "2026-11-20",
+      "title": "Tulsa King",
+      "season": 4,
+      "episode": 6
+    },
+    {
+      "date": "2026-11-27",
+      "title": "Tulsa King",
+      "season": 4,
+      "episode": 7
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Tulsa King",
+      "season": 4,
+      "episode": 8
+    },
+    {
+      "date": "2026-12-11",
+      "title": "Tulsa King",
+      "season": 4,
+      "episode": 9
+    },
+    {
+      "date": "2026-12-18",
+      "title": "Tulsa King",
+      "season": 4,
+      "episode": 10
+    }
+  ],
+  "news": [
+    {
+      "date": "2026-12-03",
+      "title": "В портале открылись портфолио и расписание"
+    }
+  ],
+  "team": {
+    "name": "NewComers Studio",
+    "summary": "Перевод, озвучка и сведение.",
+    "members": []
+  }
+}

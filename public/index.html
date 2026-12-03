@@ -3,15 +3,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121516"><title>NewComers Studio</title>
 <link rel="stylesheet" href="studio.css">
-<script async src="https://telegram.org/js/telegram-web-app.js" onload="window.Telegram?.WebApp?.ready()"></script>
+<script async src="https://telegram.org/js/telegram-web-app.js" onload="window.Telegram?.WebApp?.ready();window.dispatchEvent(new Event('studio-sdk'))"></script>
 <script defer src="studio.js"></script>
 </head><body><header><div class="wrap brand"><b>NC</b> NewComers Studio</div></header>
 <main class="wrap">
-<section data-view="home"><h1>Проекты студии</h1><div class="posters" id="showcase"></div>
+<section data-view="home"><div class="mast"><h1>NEWCOMERS <span>STUDIO</span></h1><p>Портфолио студии озвучки</p><div id="counts"></div></div><h2>Проекты студии</h2><div class="posters" id="showcase"></div>
 <div class="sectionhead"><h2>Последние события</h2><a href="#feed">Вся лента ↗</a></div>
-<div class="newsrow"><time datetime="2026-12-03">3 декабря</time><strong>В портале открылись портфолио и расписание</strong></div>
+<div id="recent-news"></div>
 <h2>Ближайшая дата оригинала</h2><div id="next"></div>
-<section class="support" aria-labelledby="support-title">
+<a class="supportlink" href="#support"><strong>★ Поддержать студию</strong><span>Развитие студии →</span></a></section>
+<section data-view="support" hidden><h1>Поддержать студию</h1><section class="support" aria-labelledby="support-title">
 <div class="sectionhead"><h2 id="support-title">Поддержать студию</h2><small>Деморежим</small></div>
 <h3>Развитие студии</h3><p>Пример сбора на новые проекты.</p>
 <div class="meter"><strong>12 450 ★</strong><span>из 20 000 ★</span></div>
@@ -23,9 +24,15 @@
 <button class="gold" type="submit">Предпросмотр поддержки</button><output id="receipt" aria-live="polite"></output>
 </form><small>Пример виджета. Stars не списываются.</small></section></section>
 <section data-view="works" hidden><h1>Проекты</h1><div class="posters" id="projects"></div><h2>Видео студии</h2><div id="works" class="cards"></div></section>
-<section data-view="feed" hidden><h1>Лента</h1><h2>3 декабря</h2><p>В портале открылись портфолио и расписание.</p><h2>Выпуски студии</h2><div id="feed" class="cards"></div></section>
-<section data-view="team" hidden><h1>Команда</h1><h2>NewComers Studio</h2><p>Перевод, озвучка и сведение.</p><a class="action" href="#works">Посмотреть работы →</a></section>
-<section data-view="schedule" hidden><h1>Расписание</h1><p>Даты выхода оригинальных серий по доске студии. Даты выхода озвучки объявим отдельно.</p><h2>Tulsa King · сезон 4</h2><ol id="dates"></ol></section>
+<section data-view="feed" hidden><h1>Лента</h1><details hidden id="news-editor"><summary>Добавить новость</summary><form id="news-form"><label>Заголовок<input name="title" required maxlength="160"></label><label>Текст<textarea name="body" maxlength="3000"></textarea></label><button type="submit">Опубликовать</button><output aria-live="polite"></output></form></details><div id="all-news"></div><h2>Выпуски студии</h2><div id="feed" class="cards"></div></section>
+<section data-view="team" hidden><h1>Команда</h1>
+<details id="project-editor" hidden><summary>Управление студией · Новый проект</summary>
+<form id="project-form"><label>Название<input name="name" required maxlength="170"></label><label>Тип<select name="genre"><option>Сериал</option><option>Фильм</option><option>Аниме</option></select></label>
+<label>Статус<select name="status"><option>Анонсирован</option><option>В работе</option><option>Завершён</option></select></label>
+<label>Предварительная дата озвучки<input type="date" name="releaseDay"></label>
+<label>Описание<textarea name="description" maxlength="2000"></textarea></label>
+<label><input type="checkbox" name="publishEvent" checked> Добавить событие в ленту</label><button type="submit">Сохранить проект</button><output aria-live="polite"></output></form></details><div id="team-info"></div><a class="action" href="#works">Посмотреть работы →</a></section>
+<section data-view="schedule" hidden><h1>Расписание</h1><p>Даты выхода оригинальных серий по доске студии. Даты выхода озвучки объявим отдельно.</p><div id="studio-dates"></div><h2>Даты оригинала</h2><ol id="dates"></ol></section>
 </main><nav aria-label="Разделы"><a href="#home"><span aria-hidden="true">⌂</span>Главная</a><a href="#works"><span aria-hidden="true">▤</span>Проекты</a><a href="#schedule"><span aria-hidden="true">▦</span>График</a><a href="#feed"><span aria-hidden="true">≋</span>Лента</a><a href="#team"><span aria-hidden="true">◎</span>Команда</a></nav>
 <dialog><form method="dialog"><button aria-label="Закрыть">Закрыть ×</button></form><div id="details"></div></dialog>
 </body></html>

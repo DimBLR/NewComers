@@ -1,0 +1,21 @@
+import {table, integer, text} from 'sdk/db';
+
+export const admins = table('studio_admins', {
+  userId: integer('user_id').primaryKey()
+});
+export const announcements = table('studio_news', {
+  id: text('id').primaryKey(),
+  date: text('day').notNull(),
+  title: text('title').notNull(),
+  body: text('body').notNull()
+});
+
+export const publishedProjects = table('studio_projects', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  genre: text('genre').notNull(),
+  status: text('status').notNull(),
+  description: text('description').notNull(),
+  releaseDay: text('release_day').notNull(),
+  eventDay: text('event_day').notNull()
+});

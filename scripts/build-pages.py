@@ -1,6 +1,8 @@
 """Package the portal's HTML, styles and behavior as one release."""
 from pathlib import Path
 import shutil
+import json
+from content import load_catalog
 
 source = Path("public")
 output = Path("dist")
@@ -11,6 +13,9 @@ script = (source / "studio.js").read_text()
 style_tag = '<link rel="stylesheet" href="studio.css">'
 script_tag = '<script defer src="studio.js"></script>'
 assert page.count(style_tag) == page.count(script_tag) == 1
+catalog = load_catalog("content/portal.json", source / "art")
+payload = json.dumps(catalog, ensure_ascii=False).replace("<", r"\u003c")
+page = page.replace("</head>", f'<script id="portal-data" type="application/json">{payload}</script></head>')
 page = page.replace(style_tag, f"<style>\n{style}\n</style>")
 page = page.replace(script_tag, "").replace("</body>", f"<script>\n{script}\n</script>\n</body>")
 (output / "index.html").write_text(page)
