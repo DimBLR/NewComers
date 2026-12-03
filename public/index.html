@@ -1,25 +1,26 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#121516"><title>NewComers Studio</title>
+<meta name="theme-color" content="#0c0c0e"><title>NewComers Studio</title>
 <link rel="stylesheet" href="studio.css">
 <script async src="https://telegram.org/js/telegram-web-app.js" onload="window.Telegram?.WebApp?.ready();window.dispatchEvent(new Event('studio-sdk'))"></script>
 <script defer src="studio.js"></script>
-</head><body><header><div class="wrap brand"><b>NC</b> NewComers Studio</div></header>
+</head><body><header class="site-header"><div class="wrap header-inner"><a class="brand" href="#home" aria-label="NewComers Studio – главная"><b>NC</b><span><strong>NEWCOMERS</strong><small>STUDIO</small></span></a><span class="header-caption">Перевод · Озвучка · Сведение</span><a class="header-search" href="#works" aria-label="Найти проект"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></a></div></header>
 <main class="wrap">
 <section data-view="home">
-<div class="mast">
-<p>Перевод и озвучка</p>
-<h1>NEWCOMERS<br><span>STUDIO</span></h1>
-<a class="action" href="#works">Портфолио <span aria-hidden="true">↗</span></a>
+<div class="home-layout">
+<div class="home-main">
+<section class="hero" aria-label="В центре внимания"><div id="hero-art" class="hero-art"></div><div class="hero-copy"><span class="kicker">NEWCOMERS STUDIO · ПРОЕКТЫ</span><h1 id="hero-title">Наши работы</h1><p id="hero-caption">Перевод и многоголосая закадровая озвучка</p><div class="hero-actions"><button class="gold" id="hero-open" type="button">О проекте <span aria-hidden="true">›</span></button><a class="outline" href="#works">Все проекты</a></div></div><div class="hero-controls"><button id="hero-prev" type="button" aria-label="Предыдущий проект">‹</button><div id="hero-dots"></div><button id="hero-next" type="button" aria-label="Следующий проект">›</button></div></section>
+<div class="sectionhead"><h2>Проекты студии</h2><a href="#works">Весь каталог ›</a></div><div id="showcase" class="posters" aria-label="Проекты студии"></div>
+<div id="counts" class="statstrip"></div>
+<div class="sectionhead"><h2>Видео студии</h2><a href="#works">Портфолио ›</a></div><div id="home-videos" class="cards"></div>
+<div class="sectionhead"><h2>Команда</h2><a href="#team">Вся команда ›</a></div><div class="panel"><div id="home-team"></div></div>
 </div>
-<div id="showcase" class="posters" aria-label="Проекты студии"></div>
-<div id="counts"></div>
-<div id="next-studio" hidden><h2>Ближайшая озвучка</h2><div></div></div>
-<h2>Ближайшая дата оригинала</h2><div id="next"></div>
-<div class="sectionhead"><h2>Последние события</h2><a href="#feed">Вся лента ↗</a></div>
-<div id="recent-news"></div>
-<a class="supportlink" href="#support"><strong>★ Поддержать студию</strong><span>Развитие студии →</span></a></section>
+<aside class="home-side">
+<section class="panel"><h2>Ближайшие даты</h2><div id="next-studio" hidden><h3>Озвучка студии</h3><div></div></div><h3>Выход оригинала</h3><div id="next"></div><a class="action" href="#schedule">Календарь релизов ›</a></section>
+<section class="panel"><div class="sectionhead"><h2>Новости</h2><a href="#feed">Все ›</a></div><div id="recent-news"></div></section>
+<section class="panel home-support"><h2>Поддержать студию</h2><p>Развитие NewComers Studio</p><div class="meter"><strong>12 450 ★</strong><span>62,25%</span></div><progress value="12450" max="20000" aria-label="Демонстрационный сбор"></progress><small>из 20 000 ★ · демонстрация</small><a class="gold supportlink" href="#support">Поддержать студию ›</a></section>
+</aside></div></section>
 <section data-view="support" hidden><h1>Поддержать студию</h1><section class="support" aria-labelledby="support-title">
 <div class="sectionhead"><h2 id="support-title">Поддержать студию</h2><small>Деморежим</small></div>
 <h3>Развитие студии</h3><p>Пример сбора на новые проекты.</p>
@@ -31,7 +32,7 @@
 <label class="check"><input id="anon" type="checkbox"> Скрыть моё имя в списке участников</label>
 <button class="gold" type="submit">Предпросмотр поддержки</button><output id="receipt" aria-live="polite"></output>
 </form><small>Пример виджета. Stars не списываются.</small></section></section>
-<section data-view="works" hidden><h1>Проекты</h1><div class="posters" id="projects"></div><h2>Видео студии</h2><div id="works" class="cards"></div></section>
+<section data-view="works" hidden><h1>Проекты</h1><div class="catalog-tools"><label class="sr-only" for="project-search">Поиск проекта</label><input id="project-search" type="search" placeholder="Найти проект…"><label class="sr-only" for="project-genre">Тип проекта</label><select id="project-genre"><option value="">Все проекты</option><option>Сериал</option><option>Фильм</option><option>Аниме</option></select></div><div class="posters" id="projects"></div><p id="no-projects" hidden>Ничего не найдено.</p><h2>Видео студии</h2><div id="works" class="cards"></div></section>
 <section data-view="feed" hidden><h1>Лента</h1><details hidden id="news-editor"><summary>Добавить новость</summary><form id="news-form"><label>Заголовок<input name="title" required maxlength="160"></label><label>Текст<textarea name="body" maxlength="3000"></textarea></label><button type="submit">Опубликовать</button><output aria-live="polite"></output></form></details><div id="all-news"></div><h2>Выпуски студии</h2><div id="feed" class="cards"></div></section>
 <section data-view="team" hidden><h1>Команда</h1>
 <details id="project-editor" hidden><summary>Управление студией · Новый проект</summary>
@@ -41,6 +42,6 @@
 <label>Описание<textarea name="description" maxlength="2000"></textarea></label>
 <label><input type="checkbox" name="publishEvent" checked> Добавить событие в ленту</label><button type="submit">Сохранить проект</button><output aria-live="polite"></output></form></details><div id="team-info"></div><a class="action" href="#works">Посмотреть работы →</a></section>
 <section data-view="schedule" hidden><h1>Расписание</h1><p>Здесь собраны даты оригинальных серий и объявленные студией даты озвучки.</p><div id="studio-dates"></div><h2>Даты оригинала</h2><ol id="dates"></ol></section>
-</main><nav aria-label="Разделы"><a href="#home"><span aria-hidden="true">⌂</span>Главная</a><a href="#works"><span aria-hidden="true">▤</span>Проекты</a><a href="#schedule"><span aria-hidden="true">▦</span>График</a><a href="#feed"><span aria-hidden="true">≋</span>Лента</a><a href="#team"><span aria-hidden="true">◎</span>Команда</a></nav>
+</main><nav aria-label="Разделы"><a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span>Главная</span></a><a href="#works"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 10h4M17 10h4M3 15h4M17 15h4"/></svg><span>Проекты</span></a><a href="#schedule"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15h2M14 15h2"/></svg><span>График</span></a><a href="#feed"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Новости</span></a><a href="#team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0114 0v3M17 4a3 3 0 010 6M19 13a6 6 0 013 5v3"/></svg><span>Команда</span></a></nav>
 <dialog><form method="dialog"><button aria-label="Закрыть">Закрыть ×</button></form><div id="details"></div></dialog>
 </body></html>

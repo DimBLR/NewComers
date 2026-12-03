@@ -15,6 +15,19 @@ assert.equal(document.querySelectorAll('#works button').length,catalog.videos.le
 assert.equal(document.querySelectorAll('#dates li').length,catalog.schedule.length);
 assert.equal(document.querySelectorAll('#all-news article').length,catalog.news.length);
 assert.ok(document.getElementById('news-editor').hidden);
+assert.equal(document.getElementById('hero-title').textContent,catalog.projects[0].name);
+if(catalog.projects.length>1){
+  document.getElementById('hero-next').onclick();
+  assert.equal(document.getElementById('hero-title').textContent,catalog.projects[1].name);
+  document.getElementById('hero-prev').onclick();
+  assert.equal(document.getElementById('hero-title').textContent,catalog.projects[0].name);
+}
+const search=document.getElementById('project-search');
+search.value='no-match-123';search.oninput();
+assert.equal(document.querySelectorAll('#projects button:not([hidden])').length,0);
+assert.equal(document.getElementById('no-projects').hidden,false);
+search.value='';search.oninput();
+assert.equal(document.querySelectorAll('#projects button:not([hidden])').length,catalog.projects.length);
 for (const section of document.querySelectorAll('[data-view]')) {
   location.hash = '#'+section.dataset.view;
   vm.runInNewContext('route()',context);

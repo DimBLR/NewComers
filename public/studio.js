@@ -10,6 +10,7 @@ function poster(item) {
   const img = el('img');
   img.src = 'art/' + item.id + '.jpg';
   img.alt = '';
+  img.loading = 'lazy';
   return img;
 }
 function card(item, featured = false) {
@@ -25,22 +26,77 @@ function card(item, featured = false) {
 function projectCard(project) {
   const button = el('button','','project');
   const image = project.image ? el('img') : el('span',project.name,'poster-type');
-  if (project.image) image.src = 'art/'+project.image+'.jpg';
+  if (project.image) { image.src = 'art/'+project.image+'.jpg'; image.loading = 'lazy'; }
   image.alt = '';
+  button.dataset.name = project.name;
+  button.dataset.genre = project.genre;
   button.append(image,el('strong',project.name),el('small',project.genre));
   button.onclick = () => {
     const detail = image.cloneNode(true);
     detail.className = 'portrait';
-    document.querySelector('#details').replaceChildren(detail,el('h2',project.name),el('p',[project.genre,project.status,project.releaseDay].filter(Boolean).join(' · ')),el('p',project.description));
+    const banner = el('div','','detail-banner');
+    banner.append(detail,el('h2',project.name));
+    const about = el('section','','detail-section');
+    about.append(el('h3','О проекте'),el('p',[project.genre,project.status].filter(Boolean).join(' · ')),el('p',project.description || 'Перевод и озвучка: NewComers Studio.'));
+    const cast = el('section','','detail-section');
+    cast.append(el('h3','Актёрский состав'),el('p','Состав проекта пока не опубликован.'));
+    const dates = el('section','','detail-section');
+    dates.append(el('h3','Расписание'),el('p',project.releaseDay ? 'Озвучка: '+project.releaseDay : 'Дата озвучки пока не объявлена.'));
+    const link = el('a','Календарь релизов ›','action'); link.href='#schedule'; link.onclick=()=>dialog.close(); dates.append(link);
+    document.querySelector('#details').replaceChildren(banner,about,cast,dates);
     dialog.showModal();
   };
   return button;
 }
-for (const id of ['showcase','projects']) {
-  (id === 'showcase' ? projects.slice(0, 2) : projects).forEach(item => document.getElementById(id).append(projectCard(item)));
+let allProjects = [...projects];
+let heroIndex = 0;
+function filterCatalog() {
+  const query = document.getElementById('project-search').value.toLocaleLowerCase('ru').trim();
+  const genre = document.getElementById('project-genre').value;
+  let count = 0;
+  for (const button of document.getElementById('projects').children) {
+    button.hidden = !button.dataset.name.toLocaleLowerCase('ru').includes(query) || (genre !== '' && button.dataset.genre !== genre);
+    if (!button.hidden) count++;
+  }
+  document.getElementById('no-projects').hidden = count !== 0;
 }
-for (const id of ['feed','works']) {
-  releases.forEach(item => document.getElementById(id).append(card(item)));
+function renderHero() {
+  const item = allProjects[heroIndex];
+  const art = document.getElementById('hero-art');
+  art.replaceChildren();
+  if (item?.image) {
+    for (const cls of ['hero-blur','hero-picture']) {
+      const image = el('img','',cls); image.src='art/'+item.image+'.jpg'; image.alt=''; art.append(image);
+    }
+  }
+  document.getElementById('hero-title').textContent = item?.name || 'Наши работы';
+  document.getElementById('hero-caption').textContent = item ? [item.genre,item.status,'NewComers Studio'].filter(Boolean).join(' · ') : 'Перевод и многоголосая озвучка';
+  document.getElementById('hero-open').disabled = !item;
+  document.getElementById('hero-open').onclick = () => { if(item) projectCard(item).onclick(); };
+  const dots = document.getElementById('hero-dots');
+  dots.replaceChildren(...allProjects.map((p,i)=>{
+    const dot = el('button','','hero-dot'); dot.type='button'; dot.setAttribute('aria-label',p.name); dot.setAttribute('aria-pressed',String(i===heroIndex));
+    dot.onclick=()=>{heroIndex=i;renderHero()}; return dot;
+  }));
+  for(const id of ['hero-prev','hero-next']) document.getElementById(id).disabled=allProjects.length<2;
+}
+function moveHero(step){if(allProjects.length){heroIndex=(heroIndex+step+allProjects.length)%allProjects.length;renderHero()}}
+document.getElementById('hero-prev').onclick=()=>moveHero(-1);
+document.getElementById('hero-next').onclick=()=>moveHero(1);
+document.getElementById('project-search').oninput=filterCatalog;
+document.getElementById('project-genre').onchange=filterCatalog;
+function renderProjects(items) {
+  allProjects = items;
+  heroIndex = Math.min(heroIndex,Math.max(0,items.length-1));
+  for (const id of ['showcase','projects']) {
+    const list = id === 'showcase' ? items.slice(0,6) : items;
+    document.getElementById(id).replaceChildren(...list.map(projectCard));
+  }
+  renderHero(); filterCatalog();
+}
+renderProjects(projects);
+for (const id of ['feed','works','home-videos']) {
+  (id==='home-videos'?releases.slice(0,3):releases).forEach(item => document.getElementById(id).append(card(item)));
 }
 const amount = document.querySelector('#amount');
 const receipt = document.querySelector('#receipt');
@@ -109,6 +165,16 @@ for (const [number,caption] of [[projects.length,'Проекты'],[releases.len
 const teamBox = document.getElementById('team-info');
 teamBox.append(el('h2',team.name),el('p',team.summary));
 for (const person of team.members) teamBox.append(el('h3',person.name),el('p',person.role));
+const homeTeam = document.getElementById('home-team');
+if (!team.members.length) homeTeam.append(el('p','Профили участников пока не опубликованы.'));
+else {
+  homeTeam.className='team-strip';
+  for(const person of team.members.slice(0,6)){
+    const entry=el('div','','team-person');
+    entry.append(el('span',person.name.charAt(0),'avatar'),el('strong',person.name),el('small',person.role));
+    homeTeam.append(entry);
+  }
+}
 function route() {
   const key = location.hash.slice(1);
   const active = [...document.querySelectorAll('[data-view]')].some(section => section.dataset.view === key) ? key : 'home';
@@ -130,11 +196,8 @@ async function syncStudio() {
   if (!app?.initData || !app.Serverless?.call) return;
   try {
     const result = await callStudio('getNews');
-    const all = [...result.projects,...projects];
-    for (const id of ['showcase','projects']) {
-      const items = id === 'showcase' ? all.slice(0,2) : all;
-      document.getElementById(id).replaceChildren(...items.map(projectCard));
-    }
+    const all = [...result.projects,...projects.filter(project=>!result.projects.some(p=>p.id===project.id))];
+    renderProjects(all);
     counts.querySelector('strong').textContent = String(all.length);
     studioDates = result.projects.filter(project => project.releaseDay).sort((a,b)=>a.releaseDay.localeCompare(b.releaseDay));
     updateNext();

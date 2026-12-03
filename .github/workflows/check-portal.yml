@@ -1,0 +1,19 @@
+name: Check portal design
+on:
+  pull_request:
+  push:
+    branches: ['portal/cinematic-adaptive']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/build-pages.py
+      - run: npm install --prefix "$RUNNER_TEMP/portal-test" --ignore-scripts --no-audit --no-fund linkedom@0.18.15
+      - run: NODE_PATH="$RUNNER_TEMP/portal-test/node_modules" node scripts/check-portal.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portal-preview
+          path: dist
