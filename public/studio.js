@@ -52,7 +52,7 @@ let allProjects = [...projects];
 let heroIndex = 0;
 function filterCatalog() {
   const query = document.getElementById('project-search').value.toLocaleLowerCase('ru').trim();
-  const genre = document.getElementById('project-genre').value;
+  const genre = document.getElementById('project-genre').value || '';
   let count = 0;
   for (const button of document.getElementById('projects').children) {
     button.hidden = !button.dataset.name.toLocaleLowerCase('ru').includes(query) || (genre !== '' && button.dataset.genre !== genre);
