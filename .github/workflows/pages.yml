@@ -3,21 +3,66 @@ on:
   push:
     branches: [claude/group-website-portfolio-rjgq8k]
   workflow_dispatch:
+concurrency:
+  group: new-comers-pages
+  cancel-in-progress: false
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    environment: github-pages
+    outputs:
+      artifact_name: ${{ steps.archive_name.outputs.name }}
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/build-pages.py
       - run: npm install --prefix "$RUNNER_TEMP/portal-test" --ignore-scripts --no-audit --no-fund linkedom@0.18.15
       - run: NODE_PATH="$RUNNER_TEMP/portal-test/node_modules" node scripts/check-portal.cjs
       - uses: actions/configure-pages@v5
+      - name: Choose unique Pages archive name
+        id: archive_name
+        run: echo "name=github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: ${{ steps.archive_name.outputs.name }}
           path: dist
+          retention-days: 3
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Confirm Pages archive is visible to the API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: ${{ needs.build.outputs.artifact_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$ARTIFACT_NAME"
+          for attempt in $(seq 1 30); do
+            if response=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$ARTIFACT_NAME"); then
+              count=$(jq --arg n "$ARTIFACT_NAME" '[.artifacts[] | select(.name == $n and .expired == false)] | length' <<< "$response")
+              if [ "$count" = 1 ]; then
+                echo "Pages archive $ARTIFACT_NAME is available."
+                exit 0
+              fi
+              if [ "$count" -gt 1 ]; then
+                echo "::error::Multiple archives named $ARTIFACT_NAME"
+                exit 1
+              fi
+            fi
+            echo "Waiting for archive metadata (attempt $attempt/30)"
+            sleep 5
+          done
+          echo "::error::Pages archive metadata did not become available"
+          exit 1
       - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
