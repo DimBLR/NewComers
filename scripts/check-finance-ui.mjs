@@ -9,6 +9,7 @@ function setup(demo){
  const nodes=new Map(),storage=new Map(),handlers={};
  const node=()=>({hidden:true,innerHTML:'',textContent:'',querySelectorAll:()=>[],addEventListener(){},setAttribute(){}});
  const document={getElementById(id){if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)},addEventListener(type,fn){handlers[type]=fn}};
+ for(const id of ['tabs','view','notice','mode','message','demo-controls','sample','reset','back'])document.getElementById(id);
  const context=vm.createContext({document,window:{addEventListener(){}},location:{search:demo?'?demo=1':''},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},URLSearchParams,crypto:webcrypto,Intl,Date,TextEncoder,Uint8Array,confirm:()=>true});
  vm.runInContext(source,context);
  return {nodes,storage,handlers,context};
