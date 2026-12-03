@@ -1,0 +1,23 @@
+name: Check private finance
+on:
+  pull_request:
+    paths:
+      - 'tgcloud/**'
+      - 'scripts/check-finance.mjs'
+      - '.github/workflows/check-finance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/check-finance.mjs
+      - run: |
+          for file in tgcloud/schema.js tgcloud/lib/finance-*.js tgcloud/endpoints/getFinance.js tgcloud/endpoints/writeFinance.js; do
+            node --input-type=module --check < "$file"
+          done
