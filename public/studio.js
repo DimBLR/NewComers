@@ -73,8 +73,16 @@ function dateRow(item, full) {
 }
 schedule.sort((a,b) => a.date.localeCompare(b.date));
 schedule.forEach(item => document.querySelector('#dates').append(dateRow(item,false)));
+let studioDates = [];
 function updateNext() {
   const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Minsk'}).format(new Date());
+  const nextStudio = document.getElementById('next-studio');
+  const first = studioDates.find(project => project.releaseDay >= today);
+  const sameDay = first ? studioDates.filter(project => project.releaseDay === first.releaseDay) : [];
+  nextStudio.hidden = !first;
+  nextStudio.querySelector('div').replaceChildren(...sameDay.map(project =>
+    el('p',project.name+' · '+format.format(new Date(project.releaseDay+'T12:00:00Z')))
+  ));
   const upcoming = schedule.find(item => item.date >= today);
   document.querySelector('#next').replaceChildren(upcoming ? dateRow(upcoming,true) : el('p','Новые даты пока не объявлены.'));
 }
@@ -128,11 +136,12 @@ async function syncStudio() {
       document.getElementById(id).replaceChildren(...items.map(projectCard));
     }
     counts.querySelector('strong').textContent = String(all.length);
-    const upcoming = result.projects.filter(project => project.releaseDay).sort((a,b)=>a.releaseDay.localeCompare(b.releaseDay));
+    studioDates = result.projects.filter(project => project.releaseDay).sort((a,b)=>a.releaseDay.localeCompare(b.releaseDay));
+    updateNext();
     const list = document.getElementById('studio-dates');
     list.replaceChildren();
-    if (upcoming.length) list.append(el('h2','Даты озвучки'));
-    for (const project of upcoming) list.append(el('p',project.name+' · '+format.format(new Date(project.releaseDay+'T12:00:00Z'))));
+    if (studioDates.length) list.append(el('h2','Даты озвучки'));
+    for (const project of studioDates) list.append(el('p',project.name+' · '+format.format(new Date(project.releaseDay+'T12:00:00Z'))));
     const events = result.projects.filter(project=>project.eventDay).map(project=>({date:project.eventDay,title:'В каталоге: '+project.name}));
     renderNews([...result.news,...events]);
     document.getElementById('project-editor').hidden = !result.editable;
