@@ -23,3 +23,26 @@ for (const section of document.querySelectorAll('[data-view]')) {
 document.querySelector('.presets button:last-child').onclick();
 document.getElementById('support-form').onsubmit({preventDefault(){}});
 assert.match(document.getElementById('receipt').textContent,/1000/);
+
+async function checkStudioDates() {
+  const next = document.getElementById('next-studio');
+  assert.ok(next.hidden);
+  const projects = [
+    {name:'Архив',releaseDay:'2000-01-01'},
+    {name:'Позже',releaseDay:'2099-01-02'},
+    {name:'Первый выпуск',releaseDay:'2099-01-01'},
+    {name:'Второй выпуск',releaseDay:'2099-01-01'}
+  ];
+  window.Telegram = {WebApp:{initData:'test', Serverless:{
+    call(name,input,done) { done(null,{projects,news:[],editable:false}); }
+  }}};
+  await vm.runInNewContext('syncStudio()',context);
+  assert.equal(next.hidden,false);
+  assert.match(next.textContent,/Первый выпуск/);
+  assert.match(next.textContent,/Второй выпуск/);
+  assert.doesNotMatch(next.textContent,/Позже|Архив/);
+  projects.length = 0;
+  await vm.runInNewContext('syncStudio()',context);
+  assert.ok(next.hidden);
+}
+checkStudioDates().catch(error => { console.error(error); process.exitCode = 1; });
